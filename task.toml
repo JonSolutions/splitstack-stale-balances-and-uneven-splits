@@ -1,0 +1,41 @@
+schema_version = "1.1"
+
+[task]
+name = "splitstack/stale-balances-and-uneven-splits"
+description = "SplitStack, a shared-expense tracker, mishandles group money in three ways: equal splits silently drop a cent when the amount doesn't divide evenly, settling up moves a person's balance the wrong direction instead of toward zero, and the balances panel doesn't refresh after adding an expense until the page is reloaded."
+authors = [{ name = "Jordan Ellis" }]
+keywords = ["react", "express", "state-sync", "rounding", "money", "full-stack"]
+
+[metadata]
+category = "bug-fix"
+task_family = "full-stack-defect-bundle"
+source_repo = "splitstack"
+base_commit = "6838dccce8e01077c968bdf649143e66a8bab2bd"
+fail_to_pass_count = 3
+pass_to_pass_count = 2
+skipped_meta_files = []
+
+[verifier]
+timeout_sec = 600.0
+user = "root"
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+user = "root"
+
+[solution]
+
+[solution.env]
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+gpu_types = []
+allow_internet = true
+
+[environment.env]

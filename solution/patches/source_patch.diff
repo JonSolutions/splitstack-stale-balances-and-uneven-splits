@@ -1,0 +1,56 @@
+diff --git a/backend/store.js b/backend/store.js
+index cd28965..1ba59f6 100644
+--- a/backend/store.js
++++ b/backend/store.js
+@@ -33,14 +33,18 @@ function createPerson(name) {
+ }
+ 
+ /**
+- * Split `amountCents` equally among `participantIds`, in cents.
++ * Split `amountCents` equally among `participantIds`, in cents, such that
++ * the shares sum to exactly `amountCents` (no cent is ever lost or
++ * invented). Any remainder from integer division is distributed one cent
++ * at a time, in order, to the first participants in the list.
+  */
+ function splitEqually(amountCents, participantIds) {
+   const n = participantIds.length;
+-  const share = Math.floor(amountCents / n);
+-  return participantIds.map((personId) => ({
++  const base = Math.floor(amountCents / n);
++  const remainder = amountCents - base * n;
++  return participantIds.map((personId, index) => ({
+     person_id: personId,
+-    share_cents: share
++    share_cents: base + (index < remainder ? 1 : 0)
+   }));
+ }
+ 
+@@ -109,11 +113,11 @@ function computeBalances() {
+   for (const settlement of settlements) {
+     balances.set(
+       settlement.from_person,
+-      (balances.get(settlement.from_person) || 0) - settlement.amount_cents
++      (balances.get(settlement.from_person) || 0) + settlement.amount_cents
+     );
+     balances.set(
+       settlement.to_person,
+-      (balances.get(settlement.to_person) || 0) + settlement.amount_cents
++      (balances.get(settlement.to_person) || 0) - settlement.amount_cents
+     );
+   }
+ 
+diff --git a/frontend/src/App.js b/frontend/src/App.js
+index b1a0624..bc36230 100644
+--- a/frontend/src/App.js
++++ b/frontend/src/App.js
+@@ -95,7 +95,9 @@ export default function App() {
+       setDescription('');
+       setAmount('');
+       setParticipants([]);
+-      await fetchExpenses();
++      // Adding an expense changes every participant's balance, not just the
++      // expense list, so both views are refreshed together.
++      await Promise.all([fetchExpenses(), fetchBalances()]);
+     } catch (err) {
+       setError(err.message);
+     }
